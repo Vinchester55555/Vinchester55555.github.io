@@ -1,0 +1,1530 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Физика · Кинематика со связями</title>
+<style>
+  :root{
+    --bg-0:#070b14; --bg-1:#0d1524;
+    --card-grad-a:#101c30; --card-grad-b:#0a1322;
+    --btn-grad-a:#111c30; --btn-grad-b:#0b1524;
+    --input-bg:#0a1220;
+    --line:#1e3a5f;
+    --cyan:#22d3ee; --cyan-dim:#22d3ee55;
+    --green:#22c55e; --green-glow:#22c55e88;
+    --yellow:#eab308; --yellow-glow:#eab30888;
+    --red:#ef4444; --red-glow:#ef444488;
+    --gold:#facc15;
+    --text:#dbe7f5; --text-strong:#eaf3ff; --text-body:#cddcef;
+    --muted:#7c93b3;
+    --formula:#8fe9ff;
+    --grid-line:rgba(34,211,238,.05);
+    --floaty-color:rgba(34,211,238,.10);
+    --body-grad-1:#10243f; --body-grad-2:#0d2a3a;
+    --check-grad-a:#0e2a3d; --check-grad-b:#0b1f30;
+    --check-color:#9fefff;
+    --shadow-card:0 20px 60px rgba(0,0,0,.5);
+    --shadow-btn:0 8px 28px rgba(34,211,238,.18);
+    --shadow-toggle:0 4px 16px rgba(0,0,0,.35);
+    --sec-line:rgba(34,211,238,.28);
+    --bonus-bg-a:rgba(34,211,238,.05);
+    --bonus-bg-b:rgba(34,211,238,.01);
+    --bonus-border:rgba(34,211,238,.18);
+    --bonus-correct-bg-a:rgba(250,204,21,.08);
+    --bonus-correct-bg-b:rgba(250,204,21,.01);
+    --bonus-correct-border:rgba(250,204,21,.55);
+    --bonus-badge-bg:rgba(250,204,21,.05);
+    --bonus-badge-border:rgba(250,204,21,.35);
+    --hint-bg:rgba(234,179,8,.06);
+    --hint-text:#f4e3a1;
+    --feedback-ok-bg:rgba(34,197,94,.10);
+    --feedback-bad-bg:rgba(239,68,68,.10);
+    --final-bg:rgba(239,68,68,.08);
+    --ff-bg-a:rgba(34,211,238,.08);
+    --ff-bg-b:rgba(34,211,238,.02);
+    --ff-border:rgba(34,211,238,.55);
+  }
+  body.light{
+    --bg-0:#f7f9fc; --bg-1:#eef2f8;
+    --card-grad-a:#ffffff; --card-grad-b:#f8fafc;
+    --btn-grad-a:#ffffff; --btn-grad-b:#f1f5f9;
+    --input-bg:#ffffff;
+    --line:#cbd5e1;
+    --cyan:#0891b2; --cyan-dim:#0891b255;
+    --green:#16a34a; --green-glow:#16a34a55;
+    --yellow:#ca8a04; --yellow-glow:#ca8a0455;
+    --red:#dc2626; --red-glow:#dc262655;
+    --gold:#b45309;
+    --text:#334155; --text-strong:#0f172a; --text-body:#475569;
+    --muted:#64748b;
+    --formula:#0369a1;
+    --grid-line:rgba(8,145,178,.08);
+    --floaty-color:rgba(8,145,178,.13);
+    --body-grad-1:#dbeafe; --body-grad-2:#cffafe;
+    --check-grad-a:#ecfeff; --check-grad-b:#cffafe;
+    --check-color:#0e7490;
+    --shadow-card:0 20px 60px rgba(15,23,42,.10);
+    --shadow-btn:0 8px 24px rgba(8,145,178,.15);
+    --shadow-toggle:0 4px 16px rgba(15,23,42,.15);
+    --sec-line:rgba(8,145,178,.35);
+    --bonus-bg-a:rgba(8,145,178,.06);
+    --bonus-bg-b:rgba(8,145,178,.01);
+    --bonus-border:rgba(8,145,178,.25);
+    --bonus-correct-bg-a:rgba(202,138,4,.10);
+    --bonus-correct-bg-b:rgba(202,138,4,.02);
+    --bonus-correct-border:rgba(202,138,4,.55);
+    --bonus-badge-bg:rgba(202,138,4,.08);
+    --bonus-badge-border:rgba(202,138,4,.40);
+    --hint-bg:rgba(202,138,4,.10);
+    --hint-text:#854d0e;
+    --feedback-ok-bg:rgba(22,163,74,.10);
+    --feedback-bad-bg:rgba(220,38,38,.08);
+    --final-bg:rgba(220,38,38,.08);
+    --ff-bg-a:rgba(8,145,178,.10);
+    --ff-bg-b:rgba(8,145,178,.02);
+    --ff-border:rgba(8,145,178,.55);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{height:100%;}
+  body{
+    font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif;
+    color:var(--text);
+    background:
+      radial-gradient(circle at 15% 10%, var(--body-grad-1) 0%, transparent 45%),
+      radial-gradient(circle at 85% 90%, var(--body-grad-2) 0%, transparent 45%),
+      linear-gradient(180deg,var(--bg-0),var(--bg-1));
+    min-height:100%; position:relative; overflow-x:hidden;
+    transition: background .35s ease, color .35s ease;
+  }
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    background-image:
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size:48px 48px;
+    pointer-events:none; z-index:0;
+  }
+  .theme-toggle{
+    position:fixed; top:20px; right:20px; z-index:100;
+    width:46px; height:46px; border-radius:50%;
+    border:1.5px solid var(--line);
+    background:var(--btn-grad-a); color:var(--cyan);
+    cursor:pointer; display:flex; align-items:center; justify-content:center;
+    transition:border-color .2s, box-shadow .2s, transform .2s, background .35s;
+    box-shadow:var(--shadow-toggle); padding:0;
+  }
+  .theme-toggle:hover{border-color:var(--cyan); box-shadow:0 0 22px var(--cyan-dim), var(--shadow-toggle); transform:translateY(-1px);}
+  .theme-toggle svg{width:22px; height:22px; display:block;}
+  .theme-toggle .icon-sun{display:block;}
+  .theme-toggle .icon-moon{display:none;}
+  body.light .theme-toggle .icon-sun{display:none;}
+  body.light .theme-toggle .icon-moon{display:block;}
+  .floaty{
+    position:fixed; color:var(--floaty-color);
+    font-family:'Cambria Math','Times New Roman',serif;
+    font-size:80px; pointer-events:none; user-select:none;
+    z-index:0; animation:drift 22s ease-in-out infinite;
+    transition:color .35s ease;
+  }
+  @keyframes drift{
+    0%,100%{transform:translateY(0) rotate(0deg);}
+    50%{transform:translateY(-28px) rotate(6deg);}
+  }
+  .wrap{position:relative; z-index:1; max-width:1080px; margin:0 auto; padding:90px 22px 70px;}
+  .section{margin-bottom:44px;}
+  .section-head{
+    display:flex; align-items:baseline; gap:14px;
+    margin:0 4px 20px; padding-bottom:10px;
+    border-bottom:1px solid var(--line); position:relative;
+    transition:border-color .35s;
+  }
+  .section-head::after{
+    content:""; position:absolute; left:0; bottom:-1px;
+    width:70px; height:2px;
+    background:linear-gradient(90deg,var(--cyan),transparent);
+    box-shadow:0 0 12px var(--cyan-dim);
+  }
+  .s-icon{
+    font-family:'Cambria Math','Times New Roman',serif;
+    font-size:26px; color:var(--cyan);
+    text-shadow:0 0 14px var(--cyan-dim); line-height:1;
+  }
+  .s-title{font-size:19px; font-weight:600; letter-spacing:.6px; color:var(--text-strong);}
+  .s-count{margin-left:auto; font-size:12.5px; letter-spacing:2px; text-transform:uppercase; color:var(--muted);}
+  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:16px;}
+  .task-btn{
+    position:relative; display:flex; align-items:center;
+    gap:16px; text-align:left; padding:20px;
+    border-radius:14px; cursor:pointer;
+    font-family:inherit; color:var(--text);
+    background:linear-gradient(160deg,var(--btn-grad-a),var(--btn-grad-b));
+    border:1.5px solid var(--line);
+    transition:.22s ease; overflow:hidden;
+  }
+  .task-btn::after{
+    content:""; position:absolute; left:0; top:0; bottom:0; width:4px;
+    background:var(--cyan); box-shadow:0 0 14px var(--cyan-dim); opacity:.85;
+  }
+  .task-btn:hover{transform:translateY(-3px); border-color:var(--cyan); box-shadow:var(--shadow-btn);}
+  .task-btn .num{font-family:'Cambria Math','Times New Roman',serif; font-size:26px; color:var(--cyan); min-width:36px; text-align:center;}
+  .task-btn .ttl{font-size:15px; line-height:1.35; color:var(--text); padding-right:36px;}
+  .task-btn .bonus-badge{
+    position:absolute; top:8px; right:10px;
+    font-family:'Segoe UI',sans-serif; font-size:12px; line-height:1;
+    color:var(--muted); opacity:.9;
+    display:inline-flex; align-items:center; gap:2px; pointer-events:none;
+  }
+  .task-btn .bonus-badge .bstar{font-size:14px; color:var(--muted); opacity:.6; transition:.2s;}
+  .task-btn .bonus-badge .bstar.on{color:var(--gold); opacity:1; text-shadow:0 0 8px rgba(250,204,21,.55);}
+  .task-btn.solved{border-color:var(--green); box-shadow:0 0 22px var(--green-glow), inset 0 0 22px rgba(34,197,94,.10);}
+  .task-btn.solved::after{background:var(--green); box-shadow:0 0 14px var(--green-glow);}
+  .task-btn.solved .num{color:var(--green);}
+  .task-btn.assisted{border-color:var(--yellow); box-shadow:0 0 22px var(--yellow-glow), inset 0 0 22px rgba(234,179,8,.10);}
+  .task-btn.assisted::after{background:var(--yellow); box-shadow:0 0 14px var(--yellow-glow);}
+  .task-btn.assisted .num{color:var(--yellow);}
+  .task-btn.failed{border-color:var(--red); box-shadow:0 0 22px var(--red-glow), inset 0 0 22px rgba(239,68,68,.10);}
+  .task-btn.failed::after{background:var(--red); box-shadow:0 0 14px var(--red-glow);}
+  .task-btn.failed .num{color:var(--red);}
+  .task-btn.all-bonus{border-color:var(--gold); box-shadow:0 0 26px rgba(250,204,21,.35), inset 0 0 22px rgba(250,204,21,.06);}
+  .task-btn.all-bonus::after{background:var(--gold); box-shadow:0 0 14px rgba(250,204,21,.6);}
+  .empty{
+    grid-column:1/-1; border:1.5px dashed var(--line);
+    border-radius:14px; padding:28px; text-align:center;
+    color:var(--muted); font-size:14.5px; line-height:1.7;
+  }
+  .hidden{display:none !important;}
+  .back-btn{
+    display:inline-flex; align-items:center; gap:8px;
+    background:transparent; border:1.5px solid var(--line);
+    color:var(--muted); padding:9px 18px;
+    border-radius:10px; font-family:inherit;
+    font-size:14px; letter-spacing:.5px;
+    cursor:pointer; transition:.2s; margin-bottom:22px;
+  }
+  .back-btn:hover{border-color:var(--cyan); color:var(--cyan); box-shadow:0 0 14px var(--cyan-dim);}
+  .task-card{
+    background:linear-gradient(170deg,var(--card-grad-a),var(--card-grad-b));
+    border:1.5px solid var(--line);
+    border-radius:18px; padding:34px 34px 30px;
+    box-shadow:var(--shadow-card);
+    position:relative; overflow:hidden;
+    transition:background .35s ease, border-color .35s ease, box-shadow .35s ease;
+  }
+  .task-card::before{
+    content:""; position:absolute; top:0; left:0; right:0; height:2px;
+    background:linear-gradient(90deg,transparent,var(--cyan),transparent); opacity:.7;
+  }
+  .task-section{font-size:12.5px; letter-spacing:2px; text-transform:uppercase; color:var(--muted); margin-bottom:8px;}
+  .task-badge{
+    display:inline-block; font-size:12px; letter-spacing:2.5px; text-transform:uppercase;
+    color:var(--cyan); border:1px solid var(--cyan-dim);
+    padding:4px 12px; border-radius:20px; margin-bottom:14px;
+  }
+  .task-bonus-badge{
+    display:inline-flex; align-items:center; gap:6px;
+    font-size:12px; letter-spacing:1.2px; color:var(--gold);
+    border:1px solid var(--bonus-badge-border);
+    background:var(--bonus-badge-bg);
+    padding:4px 12px; border-radius:20px;
+    margin-left:8px; margin-bottom:14px;
+  }
+  .task-bonus-badge .bstar{font-size:14px; color:var(--gold); text-shadow:0 0 8px rgba(250,204,21,.5);}
+  .task-card h2{font-size:22px; font-weight:600; color:var(--text-strong); margin-bottom:22px; line-height:1.35;}
+  .task-body{font-size:16.5px; line-height:2; color:var(--text-body);}
+  .task-body p{margin-bottom:16px;}
+  .formula{font-family:'Cambria Math','Times New Roman',serif; font-size:19px; color:var(--formula); white-space:nowrap; padding:0 2px;}
+  .formula sub{font-size:0.72em; vertical-align:-0.22em;}
+  .frac{display:inline-flex; flex-direction:column; vertical-align:middle; text-align:center; font-size:0.82em; line-height:1.05; margin:0 3px; position:relative; top:-0.05em;}
+  .frac .fnum{border-bottom:1px solid currentColor; padding:0 4px 1px;}
+  .frac .fden{padding:1px 4px 0;}
+  .vec{position:relative; display:inline-block;}
+  .vec::before{
+    content:"→"; position:absolute; top:-0.72em; left:50%;
+    transform:translateX(-50%) scaleX(0.62); transform-origin:center center;
+    font-size:0.85em; line-height:1; color:inherit;
+    font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif; font-weight:400;
+    pointer-events:none;
+  }
+  .block-formula{display:block; text-align:center; font-family:'Cambria Math','Times New Roman',serif; font-size:22px; color:var(--formula); margin:22px 0; letter-spacing:1px; line-height:2.1;}
+  .task-figure{text-align:center; margin:22px 0 6px;}
+  .task-figure svg{max-width:640px; width:100%; height:auto; display:inline-block;}
+
+  body.light .task-figure svg [stroke="#8fe9ff"],
+  body.light .task-figure svg [stroke="#22d3ee"]{ stroke:#0e7490; }
+  body.light .task-figure svg [fill="#8fe9ff"],
+  body.light .task-figure svg [fill="#22d3ee"]{ fill:#0e7490; }
+  body.light .task-figure svg [fill="#dbe7f5"]{ fill:#1e293b; }
+  body.light .task-figure svg [stroke="#2d4a70"]{ stroke:#94a3b8; }
+  body.light .task-figure svg [stroke="#7c93b3"]{ stroke:#64748b; }
+  body.light .task-figure svg [fill="#eab308"]{ fill:#b45309; }
+  body.light .task-figure svg [stroke="#eab308"]{ stroke:#b45309; }
+  body.light .task-figure svg [fill="#000"]{ fill:#0f172a; }
+  body.light .task-figure svg [stroke="#facc15"]{ stroke:#a16207; }
+  body.light .task-figure svg [fill="#facc15"]{ fill:#a16207; }
+  body.light .task-figure svg [stroke="#ef4444"]{ stroke:#dc2626; }
+  body.light .task-figure svg [fill="#ef4444"]{ fill:#dc2626; }
+
+  .answer-area{margin-top:28px; padding-top:24px; border-top:1px dashed var(--line); transition:border-color .35s;}
+  .answer-area > label{
+    display:flex; align-items:center; gap:6px;
+    font-size:13px; letter-spacing:2px; text-transform:uppercase;
+    color:var(--muted); margin-bottom:10px;
+  }
+  .answer-area > label sub{text-transform:none; letter-spacing:0;}
+  .answer-row{display:flex; gap:12px; flex-wrap:wrap;}
+  .answer-row input, .af-input, .bonus-input{
+    flex:1; min-width:200px;
+    background:var(--input-bg); border:1.5px solid var(--line);
+    border-radius:10px; padding:13px 16px;
+    color:var(--text-strong);
+    font-family:'Cambria Math','Times New Roman',serif;
+    font-size:19px; outline:none; transition:.2s;
+  }
+  .answer-row input::placeholder, .af-input::placeholder, .bonus-input::placeholder{color:var(--muted); opacity:.7;}
+  .answer-row input:focus, .af-input:focus, .bonus-input:focus{border-color:var(--cyan); box-shadow:0 0 18px var(--cyan-dim);}
+  .answer-row input:disabled, .af-input:disabled, .bonus-input:disabled{opacity:.5;}
+  .answer-field{display:flex; align-items:center; gap:14px; margin-bottom:12px;}
+  .af-label{
+    min-width:130px;
+    font-family:'Cambria Math','Times New Roman',serif;
+    font-size:18px; color:var(--formula); white-space:nowrap;
+  }
+  .af-label sub{font-size:0.72em; vertical-align:-0.22em;}
+  .check-btn{
+    padding:13px 30px; border-radius:10px;
+    border:1.5px solid var(--cyan);
+    background:linear-gradient(160deg,var(--check-grad-a),var(--check-grad-b));
+    color:var(--check-color); font-family:inherit;
+    font-size:15px; letter-spacing:1px;
+    cursor:pointer; transition:.2s; white-space:nowrap; margin-top:6px;
+  }
+  .check-btn:hover{border-color:var(--cyan); box-shadow:0 0 22px var(--cyan-dim);}
+  .syntax-help{
+    margin-top:14px; font-size:13.5px; line-height:1.75;
+    color:var(--muted); background:var(--bonus-bg-a);
+    border:1px dashed var(--line); border-radius:10px; padding:14px 18px;
+    transition:background .35s ease, border-color .35s ease;
+  }
+  .syntax-help .sh-title{
+    font-size:11.5px; letter-spacing:2px; text-transform:uppercase;
+    color:var(--cyan); opacity:.85; display:block; margin-bottom:10px;
+  }
+  .fn-chip{
+    font-family:'Cambria Math','Times New Roman',serif;
+    font-size:16px; color:var(--formula);
+    background:var(--bonus-bg-a); border:1px solid var(--bonus-border);
+    border-radius:6px; padding:3px 12px 2px;
+    margin-right:6px; margin-bottom:6px;
+    display:inline-flex; align-items:center; justify-content:center;
+    cursor:pointer; transition:.15s; font-weight:400;
+    line-height:1.3; vertical-align:middle; min-height:30px;
+  }
+  .fn-chip:hover{background:var(--bonus-bg-a); border-color:var(--cyan); box-shadow:0 0 12px var(--cyan-dim); color:var(--cyan);}
+  .fn-chip:active{transform:translateY(1px);}
+  .fn-chip svg{display:block;}
+  .feedback{margin-top:20px; font-size:16px; padding:16px 20px; border-radius:12px; line-height:1.6; display:none;}
+  .feedback.show{display:block;}
+  .feedback.ok{background:var(--feedback-ok-bg); border:1.5px solid var(--green); color:var(--green);}
+  .feedback.bad{background:var(--feedback-bad-bg); border:1.5px solid var(--red); color:var(--red);}
+
+  .final-formula{
+    margin-top:22px; padding:22px 26px 20px;
+    border:1.5px solid var(--ff-border);
+    border-radius:14px;
+    background:linear-gradient(160deg, var(--ff-bg-a), var(--ff-bg-b));
+    box-shadow:0 0 22px var(--cyan-dim);
+    display:none; animation:fadeIn .4s ease;
+  }
+  .final-formula.show{display:block;}
+  .final-formula-label{
+    font-size:11.5px; letter-spacing:2.5px; text-transform:uppercase;
+    color:var(--cyan); opacity:.9;
+    display:flex; align-items:center; gap:10px;
+    margin-bottom:14px; font-family:'Segoe UI',sans-serif;
+  }
+  .final-formula-label::before{
+    content:"∎"; color:var(--cyan); font-size:13px;
+    text-shadow:0 0 8px var(--cyan-dim);
+  }
+  .final-formula-content{
+    font-family:'Cambria Math','Times New Roman',serif;
+    font-size:22px; color:var(--formula);
+    text-align:center; line-height:1.9;
+  }
+  .final-formula-content .ff-line{
+    display:block; margin:6px 0;
+  }
+
+  .bonus-block{margin-top:26px; padding-top:24px; border-top:1px solid var(--sec-line); display:none; animation:fadeIn .35s ease;}
+  .bonus-block.show{display:block;}
+  .bonus-header{
+    font-size:12px; letter-spacing:2.5px; text-transform:uppercase;
+    color:var(--cyan); margin-bottom:16px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .bonus-header::before{content:"★"; color:var(--gold); font-size:14px; text-shadow:0 0 10px rgba(250,204,21,.5);}
+  .bonus-q{
+    margin-bottom:20px; padding:18px 20px;
+    background:linear-gradient(160deg, var(--bonus-bg-a), var(--bonus-bg-b));
+    border:1px solid var(--bonus-border); border-radius:12px;
+    display:none; animation:fadeIn .35s ease;
+  }
+  .bonus-q.show{display:block;}
+  .bonus-q.correct{
+    border-color:var(--bonus-correct-border);
+    background:linear-gradient(160deg, var(--bonus-correct-bg-a), var(--bonus-correct-bg-b));
+    box-shadow:0 0 18px rgba(250,204,21,.15);
+  }
+  .bonus-q-title{
+    font-size:11.5px; letter-spacing:2px; text-transform:uppercase;
+    color:var(--cyan); opacity:.8; margin-bottom:8px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .bonus-q.correct .bonus-q-title{color:var(--gold); opacity:.95;}
+  .bonus-q.correct .bonus-q-title::before{content:"★"; font-size:13px; color:var(--gold); text-shadow:0 0 8px rgba(250,204,21,.6);}
+  .bonus-q-text{font-size:15.5px; line-height:1.7; color:var(--text-body); margin-bottom:14px;}
+  @keyframes fadeIn{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+  .hint-block{
+    margin-top:16px; padding:18px 22px 16px;
+    border-left:3px solid var(--yellow); background:var(--hint-bg);
+    border-radius:0 12px 12px 0;
+    font-size:15.5px; line-height:2; color:var(--hint-text);
+    display:none; transition:background .35s ease, color .35s ease;
+  }
+  .hint-block.show{display:block;}
+  .hint-label{font-size:12px; letter-spacing:2px; text-transform:uppercase; color:var(--yellow); display:block; margin-bottom:8px; opacity:.85;}
+  .final-msg{
+    margin-top:20px; text-align:center;
+    font-size:19px; letter-spacing:1px; color:var(--red);
+    padding:20px; border:1.5px solid var(--red);
+    border-radius:12px; background:var(--final-bg); display:none;
+  }
+  .final-msg.show{display:block;}
+  @media(max-width:600px){
+    .wrap{padding:80px 14px 60px;}
+    .task-card{padding:24px 20px;}
+    .task-body{font-size:15.5px;}
+    .floaty{display:none;}
+    .answer-field{flex-direction:column; align-items:flex-start;}
+    .af-label{min-width:0;}
+    .theme-toggle{top:12px; right:12px; width:40px; height:40px;}
+    .final-formula-content{font-size:19px;}
+  }
+</style>
+</head>
+<body>
+
+<script>
+  try{
+    if(localStorage.getItem('phys-theme') === 'light'){
+      document.body.classList.add('light');
+    }
+  }catch(e){}
+</script>
+
+<button class="theme-toggle" id="theme-toggle" onclick="toggleTheme()" title="Переключить тему">
+  <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="4"/>
+    <line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/>
+    <line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/>
+    <line x1="4.9" y1="4.9" x2="6.6" y2="6.6"/><line x1="17.4" y1="17.4" x2="19.1" y2="19.1"/>
+    <line x1="4.9" y1="19.1" x2="6.6" y2="17.4"/><line x1="17.4" y1="6.6" x2="19.1" y2="4.9"/>
+  </svg>
+  <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+  </svg>
+</button>
+
+<div class="floaty" style="top:12%;left:4%;">Φ</div>
+<div class="floaty" style="top:70%;left:88%;font-size:100px;animation-delay:-6s;">λ</div>
+<div class="floaty" style="top:38%;left:92%;animation-delay:-11s;">Ω</div>
+<div class="floaty" style="top:80%;left:8%;font-size:70px;animation-delay:-3s;">Δ</div>
+<div class="floaty" style="top:20%;left:78%;font-size:60px;animation-delay:-14s;">ħ</div>
+
+<div class="wrap">
+  <section id="home-view"><div id="sections-container"></div></section>
+  <section id="task-view" class="hidden">
+    <button class="back-btn" onclick="goHome()">← К списку задач</button>
+    <div class="task-card" id="task-card"></div>
+  </section>
+</div>
+
+<script>
+function toggleTheme(){
+  var isLight = document.body.classList.toggle('light');
+  try{ localStorage.setItem('phys-theme', isLight ? 'light' : 'dark'); }catch(e){}
+}
+
+var F_MS  = '<span class="frac"><span class="fnum">м</span><span class="fden">с</span></span>';
+var F_KMH = '<span class="frac"><span class="fnum">км</span><span class="fden">ч</span></span>';
+var F_MSS = '<span class="frac"><span class="fnum">м</span><span class="fden">с²</span></span>';
+var F_CMS = '<span class="frac"><span class="fnum">см</span><span class="fden">с</span></span>';
+var F_INV = '<span class="frac"><span class="fnum">1</span><span class="fden">с</span></span>';
+
+function svgArrow(x1, y1, x2, y2, color){
+  var dx = x2 - x1, dy = y2 - y1;
+  var len = Math.sqrt(dx*dx + dy*dy);
+  var ux = dx/len, uy = dy/len;
+  var hw = 5, hl = 11;
+  var bx = x2 - hl*ux, by = y2 - hl*uy;
+  var px = -uy, py = ux;
+  var w1x = bx + hw*px, w1y = by + hw*py;
+  var w2x = bx - hw*px, w2y = by - hw*py;
+  return (
+    '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 +
+      '" stroke="' + color + '" stroke-width="2.4" stroke-linecap="round"/>' +
+    '<polygon points="' + x2 + ',' + y2 + ' ' +
+                     w1x.toFixed(2) + ',' + w1y.toFixed(2) + ' ' +
+                     w2x.toFixed(2) + ',' + w2y.toFixed(2) +
+      '" fill="' + color + '"/>'
+  );
+}
+
+var sections = [
+  {
+    id: 'kinematic-constraints',
+    title: 'Кинематика со связями: нити, стержни и закон палочки',
+    icon: 'Φ',
+    tasks: [
+
+      /* ─────────────── Задача №16 ─────────────── */
+      {
+        id: 16,
+        title: 'Катушка, доска и куб (Росатом, 2021, 8)',
+        unit: F_MS,
+        body:
+          '<p>Намотанную на катушку нитку пропустили через систему трёх ' +
+          'блоков — двух неподвижных и одного подвижного — и привязали к ' +
+          'кубу, который находится на доске, лежащей на катушке и ' +
+          'привязанной к оси подвижного блока (см. рисунок).</p>' +
+
+          '<p>Внешний радиус катушки вдвое больше радиуса намотки нитки. ' +
+          'Доску тянут со скоростью ' +
+          '<span class="formula">v = 1,4 ' + F_MS + '</span>.</p>' +
+
+          '<p>Найдите скорость куба. Проскальзывания между катушкой и ' +
+          'доской, а также между катушкой и полом — нет. ' +
+          'Ответ выразите в ' + F_MS + '.</p>' +
+
+          '<div class="task-figure">' +
+            '<svg viewBox="0 0 620 250" xmlns="http://www.w3.org/2000/svg" ' +
+              'style="font-family:\'Cambria Math\',\'Times New Roman\',serif;">' +
+              '<line x1="30" y1="225" x2="600" y2="225" stroke="#2d4a70" stroke-width="1.6"/>' +
+              (function(){
+                var s = '';
+                for(var x = 40; x <= 590; x += 20){
+                  s += '<line x1="'+x+'" y1="225" x2="'+(x-6)+'" y2="233" ' +
+                       'stroke="#2d4a70" stroke-width="1"/>';
+                }
+                return s;
+              })() +
+              '<line x1="580" y1="30" x2="580" y2="225" stroke="#2d4a70" stroke-width="1.5"/>' +
+              '<circle cx="200" cy="195" r="30" fill="none" stroke="#8fe9ff" stroke-width="2.2"/>' +
+              '<circle cx="200" cy="195" r="15" fill="none" stroke="#8fe9ff" stroke-width="1.8"/>' +
+              '<circle cx="200" cy="195" r="3" fill="#8fe9ff"/>' +
+              '<line x1="60" y1="165" x2="360" y2="165" stroke="#8fe9ff" stroke-width="4" stroke-linecap="round"/>' +
+              '<rect x="135" y="75" width="130" height="90" fill="none" stroke="#8fe9ff" stroke-width="2"/>' +
+              '<line x1="505" y1="135" x2="580" y2="135" stroke="#22d3ee" stroke-width="1.3"/>' +
+              '<line x1="505" y1="195" x2="580" y2="195" stroke="#22d3ee" stroke-width="1.3"/>' +
+              '<circle cx="490" cy="135" r="15" fill="none" stroke="#22d3ee" stroke-width="1.8"/>' +
+              '<circle cx="490" cy="135" r="3" fill="none" stroke="#22d3ee" stroke-width="1.4"/>' +
+              '<circle cx="375" cy="165" r="15" fill="none" stroke="#22d3ee" stroke-width="1.8"/>' +
+              '<circle cx="375" cy="165" r="3" fill="none" stroke="#22d3ee" stroke-width="1.4"/>' +
+              '<circle cx="490" cy="195" r="15" fill="none" stroke="#22d3ee" stroke-width="1.8"/>' +
+              '<circle cx="490" cy="195" r="3" fill="none" stroke="#22d3ee" stroke-width="1.4"/>' +
+              '<path d="M 265 120 L 490 120 A 15 15 0 0 1 490 150 L 375 150 A 15 15 0 0 0 375 180 L 490 180 A 15 15 0 0 1 490 210 L 200 210" ' +
+                'fill="none" stroke="#facc15" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>' +
+              '<circle cx="265" cy="120" r="3" fill="#facc15"/>' +
+              '<circle cx="200" cy="210" r="3" fill="#facc15"/>' +
+              svgArrow(56, 165, 16, 165, '#ef4444') +
+              '<text x="28" y="155" fill="#ef4444" font-size="17" font-style="italic">v</text>' +
+            '</svg>' +
+          '</div>',
+
+        answer: [
+          { value: 3.15, tol: 0.01 },
+          '3.15', '3,15'
+        ],
+
+        finalFormula:
+          '<span class="ff-line">v<sub>куб</sub> = ' +
+            '<span class="frac"><span class="fnum">9</span><span class="fden">4</span></span>' +
+            '·v</span>',
+
+        hints: [
+          'Скорость центра катушки — полусумма скоростей её верхней точки ' +
+          '(касается доски) и нижней (касается неподвижного пола).',
+
+          'Скорость схода нити с барабана — тоже полусумма. Затем ' +
+          'примените правило полусуммы к среднему блоку: он движется ' +
+          'вместе с доской.'
+        ],
+
+        bonus: [
+          {
+            q: 'С какой скоростью движется ось катушки? Ответ дайте в ' + F_MS + '.',
+            answer: [{ value: 0.7, tol: 0.02 }, '0.7', '0,7']
+          },
+          {
+            q: 'На сколько метров сместится куб относительно доски за 1 с? ' +
+               'Ответ дайте в метрах.',
+            answer: [{ value: 4.55, tol: 0.02 }, '4.55', '4,55']
+          }
+        ]
+      },
+
+      /* ─────────────── Задача №17 ─────────────── */
+      {
+        id: 17,
+        title: 'Груз на тележке (Росатом, 2021, 11)',
+        unit: F_MS,
+        body:
+          '<p>На тележке установлен груз, который с помощью верёвки ' +
+          'через систему блоков связан со стенкой. Тележку начинают ' +
+          'перемещать со скоростью ' +
+          '<span class="formula">v = 1,4 ' + F_MS + '</span> ' +
+          '(см. рисунок).</p>' +
+
+          '<p>Найдите скорость груза относительно тележки. ' +
+          'Нить нерастяжима. Ответ выразите в ' + F_MS + '.</p>' +
+
+          '<div class="task-figure">' +
+            '<svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" ' +
+              'style="font-family:\'Cambria Math\',\'Times New Roman\',serif;">' +
+
+              '<line x1="30" y1="275" x2="640" y2="275" ' +
+                'stroke="#2d4a70" stroke-width="1.6"/>' +
+              (function(){
+                var s = '';
+                for(var x = 40; x <= 630; x += 20){
+                  s += '<line x1="'+x+'" y1="275" x2="'+(x-6)+'" y2="283" ' +
+                       'stroke="#2d4a70" stroke-width="1"/>';
+                }
+                return s;
+              })() +
+
+              '<line x1="585" y1="30" x2="585" y2="275" ' +
+                'stroke="#2d4a70" stroke-width="1.5"/>' +
+
+              '<rect x="60" y="205" width="300" height="30" ' +
+                'fill="none" stroke="#8fe9ff" stroke-width="2"/>' +
+              '<circle cx="110" cy="255" r="20" fill="none" ' +
+                'stroke="#8fe9ff" stroke-width="2"/>' +
+              '<circle cx="290" cy="255" r="20" fill="none" ' +
+                'stroke="#8fe9ff" stroke-width="2"/>' +
+
+              '<rect x="135" y="145" width="100" height="60" ' +
+                'fill="none" stroke="#8fe9ff" stroke-width="2"/>' +
+
+              '<line x1="235" y1="175" x2="245" y2="175" ' +
+                'stroke="#22d3ee" stroke-width="1.6"/>' +
+
+              '<line x1="570" y1="205" x2="585" y2="205" ' +
+                'stroke="#22d3ee" stroke-width="1.3"/>' +
+
+              '<circle cx="260" cy="175" r="15" fill="none" ' +
+                'stroke="#22d3ee" stroke-width="1.8"/>' +
+              '<circle cx="260" cy="175" r="3" fill="none" ' +
+                'stroke="#22d3ee" stroke-width="1.4"/>' +
+
+              '<circle cx="555" cy="205" r="15" fill="none" ' +
+                'stroke="#22d3ee" stroke-width="1.8"/>' +
+              '<circle cx="555" cy="205" r="3" fill="none" ' +
+                'stroke="#22d3ee" stroke-width="1.4"/>' +
+
+              '<path d="M 585 160 L 260 160 A 15 15 0 0 0 260 190 ' +
+                'L 555 190 A 15 15 0 0 1 555 220 L 360 220" ' +
+                'fill="none" stroke="#facc15" stroke-width="2.4" ' +
+                'stroke-linecap="round" stroke-linejoin="round"/>' +
+
+              '<circle cx="585" cy="160" r="3" fill="#facc15"/>' +
+              '<circle cx="360" cy="220" r="3" fill="#facc15"/>' +
+
+              svgArrow(60, 220, 16, 220, '#ef4444') +
+              '<text x="28" y="210" fill="#ef4444" font-size="17" ' +
+                'font-style="italic">v</text>' +
+            '</svg>' +
+          '</div>',
+
+        answer: [
+          { value: 2.1, tol: 0.01 },
+          '2.1', '2,1'
+        ],
+
+        finalFormula:
+          '<span class="ff-line">v<sub>гр / тел</sub> = ' +
+            '<span class="frac"><span class="fnum">3</span><span class="fden">2</span></span>' +
+            '·v</span>',
+
+        hints: [
+          'Правило полусуммы: скорость подвижного блока равна полусумме ' +
+          'скоростей двух ветвей нити, сходящихся у блока.',
+
+          'Верхняя ветвь привязана к стене — её скорость ноль. Нижняя ' +
+          'связана с тележкой через неподвижный блок.'
+        ],
+
+        bonus: [
+          {
+            q: 'С какой скоростью груз движется относительно земли? ' +
+               'Ответ дайте в ' + F_MS + '.',
+            answer: [{ value: 0.7, tol: 0.02 }, '0.7', '0,7']
+          },
+          {
+            q: 'Какое расстояние пройдёт груз относительно земли за 3 с? ' +
+               'Ответ дайте в метрах.',
+            answer: [{ value: 2.1, tol: 0.02 }, '2.1', '2,1']
+          }
+        ]
+      },
+
+      /* ─────────────── Задача №18 ─────────────── */
+      {
+        id: 18,
+        title: 'Два ползуна и шарнир (ИОШ)',
+        answerFields: [
+          { label: 'u, ' + F_MS,
+            answer: [{ value: 3.16, tol: 0.02 }, '3.16', '3,16'] },
+          { label: 'β, °',
+            answer: [{ value: 71.57, tol: 0.02 }, '71.57', '71,57', '71.6', '72'] }
+        ],
+
+        body:
+          '<p>Два ползуна, лежащие на горизонтальной поверхности, ' +
+          'соединены друг с другом двумя жёсткими стержнями одинаковой ' +
+          'длины через шарнир (см. рисунок). Левый ползун движется влево ' +
+          'со скоростью <span class="formula">v = 2 ' + F_MS + '</span>, ' +
+          'правый — вправо со скоростью ' +
+          '<span class="formula">2v</span>.</p>' +
+
+          '<p>Найдите скорость шарнира в тот момент, когда углы между ' +
+          'стержнями и поверхностью равны ' +
+          '<span class="formula">α = 45°</span>, и угол ' +
+          '<span class="formula">β</span> между скоростью шарнира и ' +
+          'горизонтом.</p>' +
+
+          '<div class="task-figure">' +
+            '<svg viewBox="0 0 580 300" xmlns="http://www.w3.org/2000/svg" ' +
+              'style="font-family:\'Cambria Math\',\'Times New Roman\',serif;">' +
+
+              '<line x1="20" y1="240" x2="560" y2="240" ' +
+                'stroke="#2d4a70" stroke-width="1.6"/>' +
+
+              '<line x1="115" y1="225" x2="275" y2="65" ' +
+                'stroke="#8fe9ff" stroke-width="2.6" stroke-linecap="round"/>' +
+              '<line x1="275" y1="65" x2="435" y2="225" ' +
+                'stroke="#8fe9ff" stroke-width="2.6" stroke-linecap="round"/>' +
+
+              '<rect x="90" y="210" width="50" height="30" ' +
+                'fill="none" stroke="#8fe9ff" stroke-width="2"/>' +
+              '<circle cx="115" cy="225" r="5" fill="none" ' +
+                'stroke="#8fe9ff" stroke-width="1.4"/>' +
+              '<rect x="410" y="210" width="50" height="30" ' +
+                'fill="none" stroke="#8fe9ff" stroke-width="2"/>' +
+              '<circle cx="435" cy="225" r="5" fill="none" ' +
+                'stroke="#8fe9ff" stroke-width="1.4"/>' +
+
+              '<circle cx="275" cy="65" r="6" fill="none" ' +
+                'stroke="#8fe9ff" stroke-width="2"/>' +
+
+              svgArrow(85, 225, 25, 225, '#ef4444') +
+              '<text x="38" y="217" fill="#ef4444" font-size="17" ' +
+                'font-style="italic">v</text>' +
+
+              svgArrow(465, 225, 540, 225, '#ef4444') +
+              '<text x="487" y="217" fill="#ef4444" font-size="17" ' +
+                'font-style="italic">2v</text>' +
+            '</svg>' +
+          '</div>',
+
+        finalFormula:
+          '<span class="ff-line">u = ' +
+            '<span class="frac"><span class="fnum">v</span><span class="fden">2</span></span>' +
+            '·√(1 + 9·ctg²α)</span>' +
+          '<span class="ff-line">tg β = 3·ctg α</span>',
+
+        hints: [
+          'Закон палочки: проекции скоростей обоих концов жёсткого ' +
+          'стержня на направление самого стержня равны.',
+
+          'Примените закон палочки к каждому стержню отдельно — получите ' +
+          'два уравнения на горизонтальную и вертикальную составляющие ' +
+          'скорости шарнира.'
+        ],
+
+        bonus: [
+          {
+            q: 'При каком соотношении модулей скоростей ползунов шарнир ' +
+               'движется строго вертикально? В ответе укажите число — ' +
+               'отношение v_B⁄v_A.',
+            answer: [{ value: 1, tol: 0.02 }, '1', '1.0', '1,0']
+          },
+          {
+            q: 'Скорости ползунов — как в условии (v влево и 2v вправо). ' +
+               'Чему равна горизонтальная составляющая скорости шарнира ' +
+               'при α = 30°? Ответ дайте в ' + F_MS + '.',
+            answer: [{ value: 1, tol: 0.03 }, '1', '1.0', '1,0']
+          }
+        ]
+      },
+
+      /* ─────────────── Задача №19 ─────────────── */
+      {
+        id: 19,
+        title: 'Стержень у стены (Всеросс., 2019, МЭ, 11)',
+        answerFields: [
+          { label: 'u, ' + F_MS,
+            answer: [{ value: 2.24, tol: 0.01 }, '2.24', '2,24', 'sqrt(5)'] },
+          { label: 'α, °',
+            answer: [{ value: 26.57, tol: 0.02 }, '26.57', '26,57', '26.6', '27'] },
+          { label: 'H, м',
+            answer: [{ value: 4.47, tol: 0.01 }, '4.47', '4,47', '2*sqrt(5)'] }
+        ],
+
+        body:
+          '<p>Стержень длиной <span class="formula">L = 5 м</span> касается ' +
+          'своими концами вертикальной стены и горизонтального пола. ' +
+          'Он движется, оставаясь всё время в одной и той же вертикальной ' +
+          'плоскости, без отрыва от стены и пола.</p>' +
+
+          '<p>В некоторый момент времени модуль скорости верхнего конца ' +
+          'стержня равен <span class="formula">V = 2 ' + F_MS + '</span>, ' +
+          'а нижнего конца — <span class="formula">2V</span>.</p>' +
+
+          '<p>Найдите модуль скорости середины стержня в этот момент, ' +
+          'угол <span class="formula">α</span> между этой скоростью и ' +
+          'горизонтом, а также высоту <span class="formula">H</span>, на ' +
+          'которой в этот момент находится верхний конец стержня.</p>',
+
+        finalFormula:
+          '<span class="ff-line">u = ' +
+            '<span class="frac"><span class="fnum">√5</span><span class="fden">2</span></span>' +
+            '·V</span>' +
+          '<span class="ff-line">α = arctg(1/2) ≈ 26,6°</span>' +
+          '<span class="ff-line">H = ' +
+            '<span class="frac"><span class="fnum">2L</span><span class="fden">√5</span></span>' +
+            '</span>',
+
+        hints: [
+          'Закон палочки: проекции скоростей обоих концов жёсткого стержня ' +
+          'на направление самого стержня равны.',
+
+          'Отсюда найдите связь между геометрией стержня и отношением ' +
+          'скоростей его концов — получите, как относится высота ' +
+          '<span class="formula">H</span> к горизонтальной координате ' +
+          'нижнего конца. Дальше скорость середины — полусумма скоростей ' +
+          'концов.'
+        ],
+
+        bonus: [
+          {
+            q: 'На каком расстоянии от стены находится нижний конец стержня ' +
+               'в этот момент? Ответ дайте в метрах.',
+            answer: [{ value: 2.24, tol: 0.02 }, '2.24', '2,24', 'sqrt(5)']
+          },
+          {
+            q: 'Чему равна угловая скорость стержня в этот момент? ' +
+               'Ответ дайте в с⁻¹.',
+            answer: [{ value: 0.89, tol: 0.03 }, '0.89', '0,89']
+          }
+        ]
+      },
+
+      /* ─────────────── Задача №20 ─────────────── */
+      {
+        id: 20,
+        title: 'Стержень на двух осях (Овчинкин, 1.23)',
+        answerFields: [
+          { label: 'a<sub>C</sub>, ' + F_MSS,
+            answer: [{ value: 4.0, tol: 0.02 }, '4', '4.0', '4,0'] },
+          { label: 'угол к горизонту, °',
+            answer: [{ value: 90, tol: 0.02 }, '90', '90°'] }
+        ],
+
+        body:
+          '<p>Твёрдый стержень длиной ' +
+          '<span class="formula">l = 4 м</span> скользит по вертикальной ' +
+          'и горизонтальной осям, причём скорость точки ' +
+          '<span class="formula">B</span> постоянна и равна ' +
+          '<span class="formula">v<sub>B</sub> = 2 ' + F_MS + '</span>.</p>' +
+
+          '<p>Найдите величину ускорения точки ' +
+          '<span class="formula">C</span> — середины стержня ' +
+          '<span class="formula">AB</span> — в тот момент, когда стержень ' +
+          'образует с горизонтом угол ' +
+          '<span class="formula">φ = 30°</span>, и укажите, под каким ' +
+          'углом к горизонту оно направлено.</p>' +
+
+          '<div class="task-figure">' +
+            '<svg viewBox="0 0 600 380" xmlns="http://www.w3.org/2000/svg" ' +
+              'style="font-family:\'Cambria Math\',\'Times New Roman\',serif;">' +
+
+              '<line x1="60" y1="340" x2="560" y2="340" ' +
+                'stroke="#2d4a70" stroke-width="1.6"/>' +
+              '<line x1="100" y1="30" x2="100" y2="340" ' +
+                'stroke="#2d4a70" stroke-width="1.6"/>' +
+
+              '<line x1="100" y1="225" x2="300" y2="340" ' +
+                'stroke="#8fe9ff" stroke-width="2.6" stroke-linecap="round"/>' +
+
+              '<circle cx="100" cy="225" r="5" fill="#8fe9ff"/>' +
+              '<circle cx="300" cy="340" r="5" fill="#8fe9ff"/>' +
+              '<circle cx="200" cy="282.5" r="4" fill="#8fe9ff"/>' +
+
+              '<text x="76" y="220" fill="#dbe7f5" font-size="18" ' +
+                'font-style="italic">A</text>' +
+              '<text x="310" y="332" fill="#dbe7f5" font-size="18" ' +
+                'font-style="italic">B</text>' +
+              '<text x="208" y="278" fill="#dbe7f5" font-size="18" ' +
+                'font-style="italic">C</text>' +
+
+              svgArrow(100, 240, 100, 300, '#ef4444') +
+              '<text x="62" y="275" fill="#ef4444" font-size="16" ' +
+                'font-style="italic">v</text>' +
+              '<text x="71" y="281" fill="#ef4444" font-size="11" ' +
+                'font-style="italic">A</text>' +
+
+              svgArrow(320, 340, 400, 340, '#ef4444') +
+              '<text x="345" y="331" fill="#ef4444" font-size="16" ' +
+                'font-style="italic">v</text>' +
+              '<text x="354" y="337" fill="#ef4444" font-size="11" ' +
+                'font-style="italic">B</text>' +
+
+              svgArrow(230, 90, 230, 160, '#ef4444') +
+              '<text x="238" y="130" fill="#ef4444" font-size="16" ' +
+                'font-style="italic">g</text>' +
+
+              '<path d="M 260 340 A 40 40 0 0 0 265.36 320.0" ' +
+                'fill="none" stroke="#eab308" stroke-width="1.5"/>' +
+              '<text x="248" y="330" fill="#eab308" font-size="17" ' +
+                'font-style="italic">φ</text>' +
+            '</svg>' +
+          '</div>',
+
+        finalFormula:
+          '<span class="ff-line">a<sub>C</sub> = ' +
+            '<span class="frac">' +
+              '<span class="fnum">v<sub>B</sub>²</span>' +
+              '<span class="fden">2·ℓ·sin³φ</span>' +
+            '</span>' +
+          '</span>' +
+          '<span class="ff-line">направление — вертикально вниз</span>',
+
+        hints: [
+          'Запишите координаты концов стержня: ' +
+          '<span class="formula">x<sub>B</sub> = l·cos φ</span>, ' +
+          '<span class="formula">y<sub>A</sub> = l·sin φ</span>. ' +
+          'Из постоянства <span class="formula">v<sub>B</sub></span> найдите ' +
+          '<span class="formula">ẏ<sub>A</sub></span> и ' +
+          '<span class="formula">ÿ<sub>A</sub></span>.',
+
+          'Середина — полусумма концов: её ускорение — полусумма ускорений ' +
+          '<span class="formula">A</span> и <span class="formula">B</span>. ' +
+          'У точки <span class="formula">B</span> ускорение нулевое ' +
+          '(скорость постоянна), а <span class="formula">a<sub>A</sub></span> ' +
+          'найдите дифференцированием <span class="formula">ẏ<sub>A</sub></span>.'
+        ],
+
+        bonus: [
+          {
+            q: 'Чему равен модуль скорости точки A в этот момент? ' +
+               'Ответ дайте в ' + F_MS + '.',
+            answer: [{ value: 3.46, tol: 0.02 }, '3.46', '3,46', '2*sqrt(3)']
+          },
+          {
+            q: 'Чему равен модуль ускорения точки A в этот момент? ' +
+               'Ответ дайте в ' + F_MSS + '.',
+            answer: [{ value: 8, tol: 0.02 }, '8', '8.0', '8,0']
+          }
+        ]
+      },
+
+      /* ─────────────── Задача №21 ─────────────── */
+      {
+        id: 21,
+        title: 'Муфты и лебёдка (МОШ, 2019, отбор, 10)',
+        unit: F_CMS,
+        body:
+          '<p>На два взаимно перпендикулярных гладких стержня насажены ' +
+          'муфты, которые могут легко по ним скользить. Внутри полой муфты ' +
+          '<span class="formula">A</span> расположена лебёдка, барабан ' +
+          'которой имеет радиус ' +
+          '<span class="formula">r = 1,5 см</span> и вращается с угловой ' +
+          'скоростью <span class="formula">ω = 5 с⁻¹</span>. На барабан ' +
+          'наматывается нерастяжимая нить, другой конец которой прикреплён ' +
+          'к муфте <span class="formula">B</span>.</p>' +
+
+          '<p>При этом муфта <span class="formula">A</span> движется вправо ' +
+          'со скоростью <span class="formula">v = 10 ' + F_CMS + '</span>. ' +
+          'Найдите величину <span class="formula">u</span> скорости муфты ' +
+          '<span class="formula">B</span>, если нить образует с вертикалью ' +
+          'угол <span class="formula">α = 60°</span>. Ответ выразите в ' +
+          F_CMS + ' и округлите до целых.</p>' +
+
+          '<div class="task-figure">' +
+            '<svg viewBox="0 0 660 460" xmlns="http://www.w3.org/2000/svg" ' +
+              'style="font-family:\'Cambria Math\',\'Times New Roman\',serif;">' +
+
+              '<line x1="100" y1="70" x2="640" y2="70" ' +
+                'stroke="#2d4a70" stroke-width="3"/>' +
+              '<line x1="100" y1="70" x2="100" y2="430" ' +
+                'stroke="#2d4a70" stroke-width="3"/>' +
+
+              '<rect x="450" y="40" width="90" height="60" ' +
+                'fill="none" stroke="#8fe9ff" stroke-width="2"/>' +
+              '<text x="552" y="78" fill="#dbe7f5" font-size="20" ' +
+                'font-style="italic">A</text>' +
+
+              '<circle cx="495" cy="70" r="22" fill="none" ' +
+                'stroke="#8fe9ff" stroke-width="1.8"/>' +
+              '<circle cx="495" cy="70" r="8" fill="none" ' +
+                'stroke="#facc15" stroke-width="1.2"/>' +
+              '<circle cx="495" cy="70" r="2.5" fill="#8fe9ff"/>' +
+
+              '<path d="M 483 70 A 12 12 0 0 1 507 70" ' +
+                'fill="none" stroke="#22d3ee" stroke-width="1.4"/>' +
+              '<polygon points="507,70 501,65 501,75" fill="#22d3ee"/>' +
+              '<text x="513" y="60" fill="#22d3ee" font-size="15" ' +
+                'font-style="italic">ω</text>' +
+
+              '<rect x="80" y="300" width="40" height="60" ' +
+                'fill="none" stroke="#8fe9ff" stroke-width="2"/>' +
+              '<text x="130" y="336" fill="#dbe7f5" font-size="20" ' +
+                'font-style="italic">B</text>' +
+
+              '<circle cx="100" cy="330" r="4" fill="#facc15"/>' +
+
+              '<line x1="473" y1="70" x2="100" y2="330" ' +
+                'stroke="#facc15" stroke-width="2.4" stroke-linecap="round"/>' +
+
+              '<line x1="100" y1="330" x2="100" y2="270" ' +
+                'stroke="#7c93b3" stroke-width="1" stroke-dasharray="4 4"/>' +
+
+              '<path d="M 100 290 A 40 40 0 0 1 132.8 307.1" ' +
+                'fill="none" stroke="#eab308" stroke-width="1.5"/>' +
+              '<text x="112" y="282" fill="#eab308" font-size="17" ' +
+                'font-style="italic">α</text>' +
+
+              '<line x1="585" y1="70" x2="640" y2="70" ' +
+                'stroke="#ef4444" stroke-width="2.4" stroke-linecap="round"/>' +
+              '<polygon points="640,70 628,64 628,76" fill="#ef4444"/>' +
+              '<text x="606" y="60" fill="#ef4444" font-size="17" ' +
+                'font-style="italic">v</text>' +
+
+              '<line x1="55" y1="390" x2="55" y2="330" ' +
+                'stroke="#ef4444" stroke-width="2.4" stroke-linecap="round"/>' +
+              '<polygon points="55,330 49,342 61,342" fill="#ef4444"/>' +
+              '<text x="28" y="366" fill="#ef4444" font-size="17" ' +
+                'font-style="italic">u</text>' +
+            '</svg>' +
+          '</div>',
+
+        answer: [
+          { value: 32, tol: 0.02 },
+          '32', '32.0', '32,0'
+        ],
+
+        finalFormula:
+          '<span class="ff-line">u = v·tg α + ' +
+            '<span class="frac"><span class="fnum">r·ω</span><span class="fden">cos α</span></span>' +
+          '</span>' +
+          '<span class="ff-line">= ' +
+            '<span class="frac"><span class="fnum">v·sin α + r·ω</span>' +
+            '<span class="fden">cos α</span></span>' +
+          '</span>',
+
+        hints: [
+          'Нить наматывается на барабан, значит её свободная часть ' +
+          'укорачивается со скоростью <span class="formula">rω</span>.',
+
+          'Запишите длину свободной части нити от барабана до точки ' +
+          'крепления на муфте <span class="formula">B</span> через ' +
+          'координаты муфт и продифференцируйте: получите связь между ' +
+          'скоростью муфты <span class="formula">B</span> и скоростью ' +
+          'муфты <span class="formula">A</span>.'
+        ],
+
+        bonus: [
+          {
+            q: 'Чему равна линейная скорость намотки нити на барабан ' +
+               '(r·ω)? Ответ дайте в ' + F_CMS + '.',
+            answer: [{ value: 7.5, tol: 0.02 }, '7.5', '7,5']
+          },
+          {
+            q: 'Чему равна проекция скорости муфты A на направление нити? ' +
+               'Ответ дайте в ' + F_CMS + '.',
+            answer: [{ value: 8.66, tol: 0.02 }, '8.66', '8,66']
+          }
+        ]
+      }
+
+    ]
+  }
+];
+
+var STORAGE_KEY = 'phys-olymp-constraints-v1';
+var progress = {};
+try{
+  var raw = localStorage.getItem(STORAGE_KEY);
+  if(raw){ progress = JSON.parse(raw) || {}; }
+}catch(e){ progress = {}; }
+
+function saveProgress(){ try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); }catch(e){} }
+
+function ensureState(t){
+  if(!progress[t.id]){ progress[t.id] = { attempts: 0, status: null, bonus: [] }; }
+  var st = progress[t.id];
+  if(!st.bonus){ st.bonus = []; }
+  if(st.status === 'failed'){ st.status = null; }
+  var need = (t.bonus && t.bonus.length) ? t.bonus.length : 0;
+  while(st.bonus.length < need){ st.bonus.push({ attempts: 0, status: null }); }
+  for(var i = 0; i < st.bonus.length; i++){
+    if(st.bonus[i] && st.bonus[i].status === 'failed'){ st.bonus[i].status = null; }
+  }
+  return st;
+}
+
+function bonusStats(t){
+  var total = (t.bonus && t.bonus.length) ? t.bonus.length : 0;
+  if(!total) return { total: 0, correct: 0, allDone: false };
+  var st = progress[t.id] || {};
+  var arr = st.bonus || [];
+  var correct = 0;
+  for(var i = 0; i < total; i++){ if(arr[i] && arr[i].status === 'correct') correct++; }
+  return { total: total, correct: correct, allDone: (correct === total) };
+}
+
+function bonusPhrase(n){
+  var lastTwo = n % 100, lastOne = n % 10, adj, noun;
+  if(lastTwo >= 11 && lastTwo <= 14){ adj='дополнительных'; noun='вопросов'; }
+  else if(lastOne === 1){ adj='дополнительный'; noun='вопрос'; }
+  else if(lastOne >= 2 && lastOne <= 4){ adj='дополнительных'; noun='вопроса'; }
+  else { adj='дополнительных'; noun='вопросов'; }
+  return n + ' ' + adj + ' ' + noun;
+}
+
+function normalize(s){
+  if(s === null || s === undefined) return '';
+  s = String(s);
+  s = s.replace(/\s+/g, '');
+  s = s.toLowerCase();
+  s = s.replace(/⁄/g, '/');
+  s = s.replace(/√/g, 'sqrt');
+  s = s.replace(/²/g, '^2'); s = s.replace(/³/g, '^3');
+  s = s.replace(/₁/g, '1'); s = s.replace(/₂/g, '2'); s = s.replace(/₀/g, '0');
+  s = s.replace(/°/g, '');
+  s = s.replace(/·/g, '*'); s = s.replace(/×/g, '*');
+  s = s.replace(/−/g, '-'); s = s.replace(/–/g, '-'); s = s.replace(/—/g, '-');
+  s = s.replace(/,/g, '.');
+  s = s.replace(/\{/g, '('); s = s.replace(/\}/g, ')');
+  s = s.replace(/\*/g, '');
+  s = s.replace(/\s+/g, '');
+  return s;
+}
+function parseNumeric(s){
+  if(s === null || s === undefined) return null;
+  var t = String(s).trim().replace(/,/g, '.').replace(/[^\d.eE+\-]/g, '');
+  if(t === '') return null;
+  var n = parseFloat(t);
+  if(isNaN(n) || !isFinite(n)) return null;
+  return n;
+}
+function isCorrect(userVal, answerField){
+  var answers = Array.isArray(answerField) ? answerField : [answerField];
+  var nv = normalize(userVal);
+  var userNum = parseNumeric(userVal);
+  for(var i = 0; i < answers.length; i++){
+    var a = answers[i];
+    if(a && typeof a === 'object' && typeof a.value === 'number'){
+      if(userNum !== null){
+        var tol = (typeof a.tol === 'number') ? a.tol : 0;
+        if(Math.abs(userNum - a.value) <= tol * Math.abs(a.value)) return true;
+      }
+    } else {
+      if(normalize(a) === nv) return true;
+    }
+  }
+  return false;
+}
+
+function renderHome(){
+  var container = document.getElementById('sections-container');
+  if(!container) return;
+  container.innerHTML = '';
+  for(var s = 0; s < sections.length; s++){
+    var sec = sections[s];
+    var block = document.createElement('div');
+    block.className = 'section';
+    var solvedCount = 0;
+    for(var k = 0; k < sec.tasks.length; k++){
+      var st0 = progress[sec.tasks[k].id];
+      if(st0 && (st0.status === 'solved' || st0.status === 'assisted')) solvedCount++;
+    }
+    var total = sec.tasks.length;
+    var counterHTML = total > 0
+      ? (solvedCount + '<span class="frac" style="font-size:.85em;margin:0 3px;">' +
+         '<span class="fnum">' + solvedCount + '</span>' +
+         '<span class="fden">' + total + '</span></span>')
+      : '';
+    block.innerHTML =
+      '<div class="section-head">' +
+        '<span class="s-icon">' + (sec.icon || 'Φ') + '</span>' +
+        '<span class="s-title">' + sec.title + '</span>' +
+        '<span class="s-count">' + counterHTML + '</span>' +
+      '</div>' +
+      '<div class="grid"></div>';
+    container.appendChild(block);
+    var grid = block.querySelector('.grid');
+    if(sec.tasks.length === 0){
+      var emptyDiv = document.createElement('div');
+      emptyDiv.className = 'empty';
+      emptyDiv.innerHTML = 'Задачи этого раздела скоро появятся.';
+      grid.appendChild(emptyDiv);
+    } else {
+      for(var i = 0; i < sec.tasks.length; i++){
+        (function(secId, task){
+          var st = progress[task.id];
+          var statusClass = (st && st.status) ? (' ' + st.status) : '';
+          var bs = bonusStats(task);
+          if(bs.total > 0 && bs.allDone){ statusClass += ' all-bonus'; }
+          var badgeHTML = '';
+          if(bs.total > 0){
+            var starsHTML = '';
+            for(var q = 0; q < bs.total; q++){
+              var on = q < bs.correct ? ' on' : '';
+              starsHTML += '<span class="bstar' + on + '">★</span>';
+            }
+            badgeHTML = '<span class="bonus-badge">' + starsHTML + '</span>';
+          }
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'task-btn' + statusClass;
+          btn.innerHTML =
+            '<span class="num">' + task.id + '</span>' +
+            '<span class="ttl">' + task.title + '</span>' + badgeHTML;
+          btn.onclick = function(){ openTask(secId, task.id); };
+          grid.appendChild(btn);
+        })(sec.id, sec.tasks[i]);
+      }
+    }
+  }
+}
+
+function findSection(sectionId){
+  for(var i = 0; i < sections.length; i++){ if(sections[i].id === sectionId) return sections[i]; }
+  return null;
+}
+function findTask(sec, taskId){
+  if(!sec) return null;
+  for(var i = 0; i < sec.tasks.length; i++){ if(sec.tasks[i].id === taskId) return sec.tasks[i]; }
+  return null;
+}
+
+function buildAnswerArea(t){
+  if(t.answerFields){
+    var html = '<label>Введите ответы</label>';
+    for(var i = 0; i < t.answerFields.length; i++){
+      var f = t.answerFields[i];
+      html += '<div class="answer-field">' +
+                '<span class="af-label">' + f.label + '</span>' +
+                '<input type="text" class="af-input" id="answer-input-' + i + '" ' +
+                  'placeholder="Введите число…" autocomplete="off">' +
+              '</div>';
+    }
+    html += '<button type="button" class="check-btn" id="check-btn" onclick="handleCheck()">Проверить</button>';
+    return html;
+  }
+  var unitLabel = t.unit ? ('Ваш ответ (в ' + t.unit + ')') : 'Ваш ответ';
+  return '<label>' + unitLabel + '</label>' +
+    '<div class="answer-row">' +
+      '<input type="text" id="answer-input" placeholder="Введите число…" autocomplete="off">' +
+      '<button type="button" class="check-btn" id="check-btn" onclick="handleCheck()">Проверить</button>' +
+    '</div>';
+}
+
+function buildFinalFormulaBlock(t){
+  if(!t.finalFormula) return '';
+  return '<div class="final-formula" id="final-formula">' +
+           '<div class="final-formula-label">Итоговая формула</div>' +
+           '<div class="final-formula-content">' + t.finalFormula + '</div>' +
+         '</div>';
+}
+
+function buildBonusBlock(t){
+  if(!t.bonus || !t.bonus.length) return '';
+  var html = '<div class="bonus-block" id="bonus-block">' +
+              '<div class="bonus-header">Дополнительные вопросы</div>';
+  for(var i = 0; i < t.bonus.length; i++){
+    html +=
+      '<div class="bonus-q" id="bonus-q-' + i + '">' +
+        '<div class="bonus-q-title">Вопрос ' + (i+1) + ' из ' + t.bonus.length + '</div>' +
+        '<div class="bonus-q-text">' + t.bonus[i].q + '</div>' +
+        '<div class="answer-row">' +
+          '<input type="text" class="bonus-input" id="bonus-input-' + i + '" placeholder="Введите ответ…" autocomplete="off">' +
+          '<button type="button" class="check-btn" id="bonus-btn-' + i + '" onclick="checkBonus(' + i + ')">Проверить</button>' +
+        '</div>' +
+        '<div class="feedback" id="bonus-fb-' + i + '"></div>' +
+      '</div>';
+  }
+  html += '</div>';
+  return html;
+}
+
+var SQRT_SVG =
+  '<svg width="42" height="22" viewBox="0 0 42 22" style="display:block;overflow:visible;">' +
+    '<path d="M 2 12 L 5.5 15.5 L 10 3.5 L 40 3.5" fill="none" stroke="currentColor" ' +
+      'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<text x="21" y="19" fill="currentColor" font-family="Cambria Math, Times New Roman, serif" ' +
+      'font-size="14" font-style="italic" text-anchor="middle">x</text>' +
+  '</svg>';
+
+var SYNTAX_HELP_HTML =
+  '<div class="syntax-help">' +
+    '<span class="sh-title">Нажмите на символ, чтобы вставить его в поле ответа</span>' +
+    '<button type="button" class="fn-chip" title="корень" onclick="insertToken(\'sqrt()\', 5, 5)">' + SQRT_SVG + '</button>' +
+    '<button type="button" class="fn-chip" title="модуль" onclick="insertToken(\'abs()\', 4, 4)">|x|</button>' +
+    '<button type="button" class="fn-chip" title="синус" onclick="insertToken(\'sin()\', 4, 4)">sin</button>' +
+    '<button type="button" class="fn-chip" title="косинус" onclick="insertToken(\'cos()\', 4, 4)">cos</button>' +
+    '<button type="button" class="fn-chip" title="тангенс" onclick="insertToken(\'tan()\', 4, 4)">tan</button>' +
+    '<button type="button" class="fn-chip" title="экспонента" onclick="insertToken(\'exp()\', 4, 4)">e<sup>ˣ</sup></button>' +
+    '<button type="button" class="fn-chip" title="логарифм" onclick="insertToken(\'log()\', 4, 4)">log</button>' +
+    '<button type="button" class="fn-chip" title="квадрат" onclick="insertToken(\'x^2\', 0, 1)">x²</button>' +
+    '<button type="button" class="fn-chip" title="число π" onclick="insertToken(\'pi\', 2, 2)">π</button>' +
+  '</div>';
+
+function openTask(sectionId, taskId){
+  var sec = findSection(sectionId);
+  var t = findTask(sec, taskId);
+  if(!sec || !t) return;
+  var state = ensureState(t);
+  saveProgress();
+
+  var bonusBadgeHTML = '';
+  if(t.bonus && t.bonus.length){
+    bonusBadgeHTML = '<span class="task-bonus-badge">' +
+      '<span class="bstar">★</span>' + bonusPhrase(t.bonus.length) + '</span>';
+  }
+
+  var card = document.getElementById('task-card');
+  card.innerHTML =
+    '<div class="task-section">' + sec.title + '</div>' +
+    '<span class="task-badge">Задача №' + t.id + '</span>' +
+    bonusBadgeHTML +
+    '<h2>' + t.title + '</h2>' +
+    '<div class="task-body">' + t.body + '</div>' +
+    '<div class="answer-area">' + buildAnswerArea(t) + SYNTAX_HELP_HTML + '</div>' +
+    '<div class="feedback" id="feedback"></div>' +
+    buildFinalFormulaBlock(t) +
+    buildBonusBlock(t) +
+    '<div class="hint-block" id="hint-1"><span class="hint-label">Подсказка 1</span><span id="hint-1-text"></span></div>' +
+    '<div class="hint-block" id="hint-2"><span class="hint-label">Подсказка 2</span><span id="hint-2-text"></span></div>' +
+    '<div class="final-msg" id="final-msg">Разберём на занятии!</div>';
+
+  window._currentTaskId = t.id;
+  window._currentSectionId = sec.id;
+
+  var allInputs = card.querySelectorAll('.af-input, #answer-input, .bonus-input');
+  for(var k = 0; k < allInputs.length; k++){
+    allInputs[k].addEventListener('keydown', function(e){
+      if(e.key === 'Enter'){
+        e.preventDefault();
+        if(this.classList.contains('bonus-input')){
+          checkBonus(parseInt(this.id.replace('bonus-input-', ''), 10));
+        } else {
+          handleCheck();
+        }
+      }
+    });
+  }
+
+  if(state.status){ showFinal(state, t); }
+  updateBonusUI(state, t);
+
+  document.getElementById('home-view').className = 'hidden';
+  document.getElementById('task-view').className = '';
+  window.scrollTo(0, 0);
+}
+
+function getActiveInput(){
+  var a = document.activeElement;
+  if(a && (a.id === 'answer-input'
+        || (a.classList && a.classList.contains('af-input'))
+        || (a.classList && a.classList.contains('bonus-input')))){
+    if(!a.disabled) return a;
+  }
+  var single = document.getElementById('answer-input');
+  if(single && !single.disabled) return single;
+  var inputs = document.querySelectorAll('.af-input, .bonus-input');
+  for(var i = 0; i < inputs.length; i++){
+    if(!inputs[i].disabled) return inputs[i];
+  }
+  return null;
+}
+
+function insertToken(text, selStart, selEnd){
+  var inp = getActiveInput();
+  if(!inp || inp.disabled) return;
+  var s = (typeof inp.selectionStart === 'number') ? inp.selectionStart : inp.value.length;
+  var e = (typeof inp.selectionEnd   === 'number') ? inp.selectionEnd   : inp.value.length;
+  var v = inp.value;
+  inp.value = v.slice(0, s) + text + v.slice(e);
+  var a = s + ((selStart !== undefined && selStart !== null) ? selStart : text.length);
+  var b = s + ((selEnd   !== undefined && selEnd   !== null) ? selEnd   :
+              ((selStart !== undefined && selStart !== null) ? selStart : text.length));
+  inp.focus();
+  try{ inp.setSelectionRange(a, b); }catch(err){}
+}
+
+function disableAllInputs(){
+  var inputs = document.querySelectorAll('.af-input, #answer-input');
+  for(var i = 0; i < inputs.length; i++){ inputs[i].disabled = true; }
+  var btn = document.getElementById('check-btn');
+  if(btn){ btn.disabled = true; btn.style.opacity = .5; btn.style.cursor = 'default'; }
+}
+
+function revealFinalFormula(){
+  var ff = document.getElementById('final-formula');
+  if(ff) ff.classList.add('show');
+}
+
+function showFinal(state, t){
+  disableAllInputs();
+  var fb = document.getElementById('feedback');
+  if(state.status === 'solved'){
+    fb.className = 'feedback show ok';
+    fb.innerHTML = '✓ Задача решена с первой попытки.';
+  } else if(state.status === 'assisted'){
+    fb.className = 'feedback show ok';
+    fb.innerHTML = '✓ Задача решена с подсказкой.';
+  }
+  revealFinalFormula();
+  if(t.hints && t.hints[0]){
+    document.getElementById('hint-1-text').innerHTML = t.hints[0];
+    document.getElementById('hint-1').className = 'hint-block show';
+  }
+  if(t.hints && t.hints[1]){
+    document.getElementById('hint-2-text').innerHTML = t.hints[1];
+    document.getElementById('hint-2').className = 'hint-block show';
+  }
+}
+
+function updateBonusUI(state, t){
+  var block = document.getElementById('bonus-block');
+  if(!block) return;
+  var mainDone = (state.status === 'solved' || state.status === 'assisted');
+  if(!mainDone){ block.classList.remove('show'); return; }
+  block.classList.add('show');
+  var allPrevCorrect = true;
+  for(var i = 0; i < t.bonus.length; i++){
+    var qEl   = document.getElementById('bonus-q-' + i);
+    var input = document.getElementById('bonus-input-' + i);
+    var btn   = document.getElementById('bonus-btn-' + i);
+    var fbEl  = document.getElementById('bonus-fb-' + i);
+    var bs    = state.bonus[i];
+    if(allPrevCorrect){ qEl.classList.add('show'); }
+    else { qEl.classList.remove('show'); }
+    if(bs.status === 'correct'){
+      input.disabled = true; btn.disabled = true;
+      btn.style.opacity = .5; btn.style.cursor = 'default';
+      fbEl.className = 'feedback show ok'; fbEl.innerHTML = '✓ Верно!';
+      qEl.classList.add('correct');
+    } else {
+      allPrevCorrect = false;
+    }
+  }
+}
+
+function checkBonus(idx){
+  var sec = findSection(window._currentSectionId);
+  var t = findTask(sec, window._currentTaskId);
+  if(!t || !t.bonus || !t.bonus[idx]) return;
+  var state = progress[t.id];
+  if(!state || !state.bonus || !state.bonus[idx]) return;
+  var bs = state.bonus[idx];
+  if(bs.status === 'correct') return;
+  var input = document.getElementById('bonus-input-' + idx);
+  var fbEl  = document.getElementById('bonus-fb-' + idx);
+  var val = input.value.trim();
+  if(val === '') return;
+  var bq = t.bonus[idx];
+  if(isCorrect(val, bq.answer)){
+    bs.status = 'correct'; saveProgress();
+    fbEl.className = 'feedback show ok'; fbEl.innerHTML = '✓ Верно!';
+    input.disabled = true;
+    var btn = document.getElementById('bonus-btn-' + idx);
+    btn.disabled = true; btn.style.opacity = .5; btn.style.cursor = 'default';
+    document.getElementById('bonus-q-' + idx).classList.add('correct');
+    updateBonusUI(state, t);
+    return;
+  }
+  bs.attempts += 1; saveProgress();
+  fbEl.className = 'feedback show bad';
+  fbEl.innerHTML = '✗ Неверно. Попробуйте ещё раз.';
+  input.value = ''; input.focus();
+}
+
+function handleCheck(){
+  var sec = findSection(window._currentSectionId);
+  var t = findTask(sec, window._currentTaskId);
+  if(!t) return;
+  var state = progress[t.id];
+  if(!state || state.status) return;
+  var fb = document.getElementById('feedback');
+  var allCorrect = false;
+  if(t.answerFields){
+    allCorrect = true;
+    for(var i = 0; i < t.answerFields.length; i++){
+      var inp = document.getElementById('answer-input-' + i);
+      var v = inp.value.trim();
+      if(v === '' || !isCorrect(v, t.answerFields[i].answer)){ allCorrect = false; break; }
+    }
+  } else {
+    var input = document.getElementById('answer-input');
+    var val = input.value.trim();
+    if(val === '') return;
+    allCorrect = isCorrect(val, t.answer);
+  }
+  if(allCorrect){
+    state.status = (state.attempts === 0) ? 'solved' : 'assisted';
+    saveProgress();
+    fb.className = 'feedback show ok';
+    fb.innerHTML = (state.attempts === 0)
+      ? '✓ Верно! Отличная работа.'
+      : '✓ Верно! Задача засчитана с подсказкой.';
+    disableAllInputs();
+    revealFinalFormula();
+    updateBonusUI(state, t);
+    return;
+  }
+  state.attempts += 1; saveProgress();
+  fb.className = 'feedback show bad';
+  fb.innerHTML = '✗ Неверно. Попробуйте ещё раз.';
+  if(state.attempts >= 1 && t.hints && t.hints[0]){
+    document.getElementById('hint-1-text').innerHTML = t.hints[0];
+    document.getElementById('hint-1').className = 'hint-block show';
+  }
+  if(state.attempts >= 2 && t.hints && t.hints[1]){
+    document.getElementById('hint-2-text').innerHTML = t.hints[1];
+    document.getElementById('hint-2').className = 'hint-block show';
+  }
+  if(t.answerFields){
+    for(var j = 0; j < t.answerFields.length; j++){ document.getElementById('answer-input-' + j).value = ''; }
+    var first = document.getElementById('answer-input-0'); if(first) first.focus();
+  } else {
+    var input2 = document.getElementById('answer-input'); input2.value = ''; input2.focus();
+  }
+}
+
+function goHome(){
+  document.getElementById('task-view').className = 'hidden';
+  document.getElementById('home-view').className = '';
+  renderHome();
+  window.scrollTo(0, 0);
+}
+
+renderHome();
+</script>
+</body>
+</html>
